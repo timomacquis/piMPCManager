@@ -1,5 +1,7 @@
 # πMPC Manager 2
 
+![πMPC Manager 2](docs/screenshot.jpg)
+
 A small Windows app to install, update, save, restore and uninstall VST2 plugins on an Akai MPC or Force over SSH, with a real progress bar and a full rollback if anything goes wrong.
 
 **Download:** `MPCManager2.exe` from the [latest release](https://github.com/timomacquis/piMPCManager/releases/latest). One file, nothing to install.
