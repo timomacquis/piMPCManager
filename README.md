@@ -63,6 +63,6 @@ Run `Compiler.ps1` in PowerShell. It builds `MPCManager2.exe` from `MPCManager2.
 
 ## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE). Free for personal and non-commercial use.
+[MIT](LICENSE).
 
 This tool is not affiliated with or endorsed by Akai Professional or inMusic. MPC and Force are trademarks of their owners.
