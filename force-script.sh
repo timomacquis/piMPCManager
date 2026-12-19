@@ -267,7 +267,9 @@ op_inventory(){
   [ -d "$d" ] || continue
   for m in mpc-plugin.json plugin.json addin.manifest; do
    [ -f "$d/$m" ] || continue
-   printf 'A\000%s\000' "$d"; cat "$d/$m"; printf '\000'; break
+   sz=$(du -sk "$d" 2>/dev/null); sz=${sz%%[!0-9]*}
+   dt=$(stat -c %Y "$d" 2>/dev/null || date -r "$d" +%s 2>/dev/null)
+   printf 'A\000%s\000' "$d"; cat "$d/$m"; printf '\000%s\000%s\000' "$sz" "$dt"; break
   done
  done
 }

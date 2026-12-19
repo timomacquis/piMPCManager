@@ -30,6 +30,7 @@ A small Windows app to install, update, save, restore and uninstall VST2 plugins
 - For another device, type its IP address and click **Connect**.
 - The first time a device is seen on a PC, its key fingerprint is shown. Check it, then click **Yes** to trust the device. A device whose key changes is never accepted silently.
 - The status shows the device name, its processor (`armv7l` = Gen1, `aarch64` = Gen2) and its address.
+- The inventory lists each app with its **Version**, **Size** (whole folder) and **Date** (last change of the folder on the device, that is its last install or update, in the PC's local time), then its **Location**.
 
 ## Install and update
 

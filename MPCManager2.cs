@@ -227,6 +227,8 @@ static class Ops{
   }catch(Exception e){ex=e;}
   Conclude(pr,r,ex,recover?"Recovered • previous state restored":"Discarded • temporary files removed");
  }
+ public static string SizeText(long kb){return kb<0?"—":kb<1024?kb.ToString(CultureInfo.InvariantCulture)+" KB":Mb(kb*1024.0);}
+ public static string DateText(long t){return t<=0?"—":new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc).AddSeconds(t).ToLocalTime().ToString("yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture);}
  public static string Mb(double b){return (b/1048576.0).ToString("0.0",CultureInfo.InvariantCulture)+" MB";}
 }
 
@@ -266,7 +268,9 @@ class ManagerForm:Form{
   var dis=Btn(strip,"Discard",750,4,118,()=>Resolve(false));dis.Height=32;dis.BackColor=Color.FromArgb(90,78,48);
   list.SetBounds(28,172,874,296);list.View=View.Details;list.FullRowSelect=true;list.MultiSelect=false;list.HideSelection=false;
   list.BackColor=Theme.Panel;list.ForeColor=ForeColor;list.BorderStyle=BorderStyle.None;list.Sorting=SortOrder.Ascending;
-  list.Columns.Add("App or plugin",245);list.Columns.Add("Version",100);list.Columns.Add("Location",505);
+  list.Columns.Add("App or plugin",230);list.Columns.Add("Version",80);list.Columns.Add("Location",335);
+  list.Columns.Add("Size",85,HorizontalAlignment.Right);list.Columns.Add("Date",125);   // 2.1: shown as App, Version, Size, Date, Location
+  list.Columns[3].DisplayIndex=2;list.Columns[4].DisplayIndex=3;
   list.SelectedIndexChanged+=(s,e)=>UpdateButtons();Controls.Add(list);
   zipBar.SetBounds(28,482,874,64);zipBar.BackColor=Theme.Panel;Controls.Add(zipBar);
   bSelect=Btn(zipBar,"Select ZIP…",12,13,126,SelectZip);bSelect.BackColor=Color.FromArgb(52,58,68);
@@ -324,7 +328,7 @@ class ManagerForm:Form{
    Save();
    string old=list.SelectedItems.Count==0?"":list.SelectedItems[0].SubItems[2].Text;
    list.BeginUpdate();list.Items.Clear();
-   foreach(var r in inv.Rows){var it=list.Items.Add(new ListViewItem(new[]{r.Name,r.Version,r.Location}));if(r.Location==old)it.Selected=true;}
+   foreach(var r in inv.Rows){var it=list.Items.Add(new ListViewItem(new[]{r.Name,r.Version,r.Location,Ops.SizeText(r.SizeKb),Ops.DateText(r.Date)}));if(r.Location==old)it.Selected=true;}
    list.EndUpdate();
    status.Text="●   "+inv.Host+" • "+inv.Arch+(inv.Mpc?"":" • no MPC")+"     /     "+active;status.ForeColor=Color.Aquamarine;
    summary.Text="INVENTORY    /    "+list.Items.Count+" items";summary.ForeColor=Color.LightSteelBlue;

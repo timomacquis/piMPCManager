@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Globalization;
 using System.Web.Script.Serialization;
 using D=System.Collections.Generic.Dictionary<string,object>;
 
@@ -144,7 +145,7 @@ static class Script{
  public static string NewStage(){return "/sdcard/.fm2-"+Guid.NewGuid().ToString("N");}
 }
 
-class Row{public string Name,Version,Location;}
+class Row{public string Name,Version,Location;public long SizeKb=-1,Date;}   // 2.1: folder size (KB) and modification time (Unix seconds)
 class Leftover{public string Stage,Op,Dest;}
 class Inventory{
  public string Host,Arch;public bool Mpc;public List<Row> Rows=new List<Row>();public List<Leftover> Pending=new List<Leftover>();
@@ -166,11 +167,14 @@ static class Device{
    else if(k=="C"&&i+1<f.Length){inv.Notes.Add("Temporary files cleaned up • "+f[i+1]);i+=2;}
    else if(k=="X"&&i+1<f.Length){inv.Notes.Add("Cleanup incomplete • "+f[i+1]);i+=2;}
    else if(k=="V"&&i+1<f.Length){inv.Notes.Add("Version 1 temporary folder left untouched • "+f[i+1]);i+=2;}
-   else if(k=="A"&&i+2<f.Length){
-    string d=f[i+1],m=f[i+2],name=null,ver=null;i+=3;
+   else if(k=="A"&&i+4<f.Length){
+    string d=f[i+1],m=f[i+2],name=null,ver=null;long kb,dt;
+    if(!long.TryParse(f[i+3],NumberStyles.Integer,CultureInfo.InvariantCulture,out kb))kb=-1;
+    if(!long.TryParse(f[i+4],NumberStyles.Integer,CultureInfo.InvariantCulture,out dt))dt=0;
+    i+=5;
     try{var j=js.Deserialize<D>(m);object v;if(j.TryGetValue("name",out v))name=Convert.ToString(v);if(j.TryGetValue("version",out v))ver=Convert.ToString(v);}
     catch{foreach(Match x in Regex.Matches(m,@"^ADDIN_(NAME|VERSION)=(.*)$",RegexOptions.Multiline)){var val=x.Groups[2].Value.Trim().Trim('"');if(x.Groups[1].Value=="NAME")name=val;else ver=val;}}
-    inv.Rows.Add(new Row{Name=String.IsNullOrEmpty(name)?d.Substring(d.LastIndexOf('/')+1):name,Version=String.IsNullOrEmpty(ver)?"—":ver,Location=d});}
+    inv.Rows.Add(new Row{Name=String.IsNullOrEmpty(name)?d.Substring(d.LastIndexOf('/')+1):name,Version=String.IsNullOrEmpty(ver)?"—":ver,Location=d,SizeKb=kb,Date=dt});}
    else i++;
   }
   if(inv.Host==null)throw new Exception("Unexpected answer from the device");
